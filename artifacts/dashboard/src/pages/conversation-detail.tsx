@@ -3,6 +3,7 @@ import { useParams } from "wouter";
 import { useSendMessage, useTakeoverConversation, useReleaseConversation } from "@workspace/api-client-react";
 import { useGetConversation, getGetConversationQueryKey } from "@/lib/api";
 import { useQueryClient } from "@tanstack/react-query";
+import { useSse } from "@/hooks/use-sse";
 import { Layout } from "@/components/layout";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -23,7 +24,13 @@ export default function ConversationDetail() {
   const { toast } = useToast();
 
   const { data: conversation, isLoading } = useGetConversation(id, {
-    query: { refetchInterval: 3000, enabled: !!id }
+    query: { enabled: !!id }
+  });
+
+  useSse((event) => {
+    if (event.type === "message.new" && event.conversationId === id) {
+      queryClient.invalidateQueries({ queryKey: getGetConversationQueryKey(id) });
+    }
   });
 
   const sendMessage = useSendMessage();

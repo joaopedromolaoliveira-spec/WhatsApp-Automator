@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { db, conversationsTable, messagesTable, whatsappSessionsTable } from "@workspace/db";
 import { eq, desc, count, and, ilike, or } from "drizzle-orm";
+import { emit } from "../lib/sse";
 import { requireAuth } from "../lib/auth";
 import { ListConversationsQueryParams, SendMessageBody, SendMessageParams, GetConversationParams, TakeoverConversationParams, ReleaseConversationParams } from "@workspace/api-zod";
 import * as waha from "../lib/waha";
@@ -140,6 +141,15 @@ router.post("/conversations/:id/messages", requireAuth, async (req, res): Promis
       req.log.warn({ err: e }, "Failed to send via WAHA");
     }
   }
+
+  emit(user.id, "message.new", {
+    conversationId: id,
+    messageId: msg.id,
+    sender: "agent",
+    content: msg.content,
+    contactName: convo.contactName,
+    contactPhone: convo.contactPhone,
+  });
 
   res.status(201).json({
     id: msg.id,

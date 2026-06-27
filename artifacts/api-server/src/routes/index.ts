@@ -7,6 +7,7 @@ import plansRouter from "./plans";
 import billingRouter from "./billing";
 import adminRouter from "./admin";
 import dashboardRouter from "./dashboard";
+import eventsRouter from "./events";
 
 const router: IRouter = Router();
 
@@ -22,5 +23,6 @@ router.use(plansRouter);
 router.use(billingRouter);
 router.use(adminRouter);
 router.use(dashboardRouter);
+router.use(eventsRouter);
 
 export default router;

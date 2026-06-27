@@ -1,6 +1,7 @@
 import { Router } from "express";
-import { db, whatsappSessionsTable } from "@workspace/db";
-import { eq } from "drizzle-orm";
+import { db, whatsappSessionsTable, conversationsTable, messagesTable } from "@workspace/db";
+import { eq, and } from "drizzle-orm";
+import { emit } from "../lib/sse";
 import { requireAuth } from "../lib/auth";
 import { ConnectWhatsappBody } from "@workspace/api-zod";
 import * as waha from "../lib/waha";
@@ -147,6 +148,82 @@ router.post("/whatsapp/webhook", async (req, res): Promise<void> => {
       if (payload.me?.id) updates.phoneNumber = payload.me.id.replace("@c.us", "");
       if (payload.me?.pushName) updates.profileName = payload.me.pushName;
       await db.update(whatsappSessionsTable).set(updates).where(eq(whatsappSessionsTable.id, sess.id));
+      emit(sess.userId, "session.status", { status: mapped });
+    }
+  }
+
+  if ((event === "message" || event === "message.any") && session && payload?.body) {
+    const [sess] = await db.select().from(whatsappSessionsTable)
+      .where(eq(whatsappSessionsTable.sessionId, session)).limit(1);
+    if (!sess) { res.json({ success: true }); return; }
+
+    const fromId: string = payload.from ?? "";
+    const isFromMe: boolean = payload.fromMe ?? false;
+    if (isFromMe) { res.json({ success: true }); return; }
+
+    const contactPhone = fromId.replace("@c.us", "");
+    const contactName: string = payload.notifyName || payload._data?.notifyName || contactPhone;
+    const content: string = payload.body;
+
+    // Upsert conversation
+    let [convo] = await db.select().from(conversationsTable)
+      .where(and(eq(conversationsTable.userId, sess.userId), eq(conversationsTable.contactPhone, contactPhone)))
+      .limit(1);
+
+    if (!convo) {
+      [convo] = await db.insert(conversationsTable).values({
+        userId: sess.userId,
+        contactPhone,
+        contactName,
+        status: "open",
+        isAiActive: true,
+        lastMessageAt: new Date(),
+      }).returning();
+    } else {
+      await db.update(conversationsTable).set({ lastMessageAt: new Date() }).where(eq(conversationsTable.id, convo.id));
+    }
+
+    const [msg] = await db.insert(messagesTable).values({
+      conversationId: convo.id,
+      content,
+      sender: "customer",
+    }).returning();
+
+    emit(sess.userId, "message.new", {
+      conversationId: convo.id,
+      messageId: msg.id,
+      sender: "customer",
+      content,
+      contactName: convo.contactName,
+      contactPhone: convo.contactPhone,
+    });
+
+    // AI response if active
+    if (convo.isAiActive) {
+      try {
+        const { generateAiResponse } = await import("../lib/ai");
+        const aiText = await generateAiResponse(sess.userId, convo.id, content);
+        if (aiText) {
+          const [aiMsg] = await db.insert(messagesTable).values({
+            conversationId: convo.id,
+            content: aiText,
+            sender: "ai",
+          }).returning();
+
+          await waha.sendTextMessage(sess.sessionId, fromId, aiText);
+
+          emit(sess.userId, "message.new", {
+            conversationId: convo.id,
+            messageId: aiMsg.id,
+            sender: "ai",
+            content: aiText,
+            contactName: convo.contactName,
+            contactPhone: convo.contactPhone,
+          });
+        }
+      } catch (e) {
+        req.log.warn({ err: e }, "AI response failed");
+      }
     }
   }
 
