@@ -1,0 +1,152 @@
+Administração e Conexão do WhatsApp
+
+Administradores
+
+Configurar os seguintes e-mails como administradores principais do sistema:
+
+* [joaopedromoladeoliveira@gmail.com](mailto:joaopedromoladeoliveira@gmail.com)
+* [localboostwhatsapp@gmail.com](mailto:localboostwhatsapp@gmail.com)
+
+Essas contas devem possuir permissões completas, incluindo:
+
+* Acesso total ao painel administrativo.
+* Gerenciamento de usuários.
+* Gerenciamento de planos.
+* Gerenciamento de atendentes.
+* Gerenciamento da IA.
+* Gerenciamento da base de conhecimento.
+* Gerenciamento das automações.
+* Visualização de todas as conversas.
+* Configuração das integrações.
+* Acesso às estatísticas e relatórios.
+* Gerenciamento das conexões de WhatsApp.
+* Criação e remoção de administradores (quando permitido pela política do sistema).
+
+Conexão do WhatsApp
+
+Todos os usuários (inclusive administradores) devem poder conectar sua própria conta do WhatsApp.
+
+O sistema deve oferecer duas formas de conexão:
+
+1. Conexão por QR Code
+
+* Gerar um QR Code válido e atualizado automaticamente.
+* O usuário aponta a câmera do aplicativo WhatsApp para o QR Code.
+* Após a leitura, a conexão deve ser estabelecida.
+* Exibir o status da conexão em tempo real.
+* Mostrar o número conectado.
+* Mostrar o nome do perfil.
+* Mostrar a foto do perfil.
+* Reconectar automaticamente quando possível.
+
+2. Conexão por Número de Telefone
+
+* Permitir informar o número de telefone.
+* Iniciar o processo de vinculação compatível com o provedor de WhatsApp utilizado.
+* Validar o número durante a conexão.
+* Confirmar a conexão antes de liberar o uso da plataforma.
+
+Após a conexão
+
+Depois que a conta estiver conectada, o sistema deve:
+
+* Receber mensagens reais dos clientes.
+* Enviar mensagens reais.
+* Sincronizar conversas em tempo real.
+* Permitir que a IA responda automaticamente aos clientes.
+* Permitir que atendentes humanos assumam a conversa.
+* Exibir todas as mensagens instantaneamente em todos os navegadores e dispositivos autorizados.
+* Salvar todo o histórico de conversas no banco de dados.
+
+Importante: Não utilizar QR Codes falsos, dados simulados ou conexões fictícias. A conexão deve ser implementada usando uma integração real e suportada pelo provedor de WhatsApp escolhido, respeitando os requisitos da plataforma utilizada.
+ Inteligência Artificial Real e Funcional
+
+Implementar uma Inteligência Artificial real, integrada a um modelo de linguagem (LLM), para atender clientes automaticamente. Não utilizar respostas fixas, simuladas ou uma IA fictícia.
+
+Requisitos
+
+A IA deve funcionar em produção.
+
+Responder clientes reais em tempo real.
+
+Entender o contexto completo da conversa.
+
+Manter memória durante o atendimento.
+
+Responder de forma natural e humanizada.
+
+Identificar a intenção do cliente.
+
+Fazer perguntas quando necessário.
+
+Adaptar as respostas ao contexto da empresa.
+
+Registrar todas as interações no banco de dados.
+
+Treinamento
+
+A IA deve ser treinada utilizando apenas as informações cadastradas na plataforma, incluindo:
+
+Produtos e serviços.
+
+Perguntas frequentes (FAQ).
+
+PDFs.
+
+Documentos.
+
+Catálogos.
+
+Políticas da empresa.
+
+Horários de atendimento.
+
+Base de conhecimento personalizada.
+
+Sempre que a base de conhecimento for atualizada, a IA deve utilizar as informações mais recentes nas respostas.
+
+Atendimento Inteligente
+
+A IA deve ser capaz de:
+
+Responder dúvidas.
+
+Apresentar produtos e serviços.
+
+Qualificar leads.
+
+Agendar atendimentos.
+
+Coletar informações dos clientes.
+
+Fazer acompanhamento de clientes.
+
+Encaminhar o atendimento para um atendente humano quando solicitado pelo cliente ou quando identificar que a situação exige intervenção humana.
+
+Integração
+
+A IA deve estar integrada ao sistema de mensagens. Fluxo esperado:
+
+O cliente envia uma mensagem pelo WhatsApp.
+
+A mensagem é recebida pelo sistema.
+
+A IA analisa o histórico da conversa e a base de conhecimento.
+
+A IA gera uma resposta contextualizada.
+
+A resposta é enviada automaticamente ao cliente.
+
+Caso um atendente assuma a conversa, a IA interrompe as respostas automáticas até que o atendimento humano seja encerrado.
+
+Desempenho
+
+Respostas rápidas e estáveis.
+
+Suporte a múltiplas conversas simultâneas.
+
+Atualização em tempo real para todos os usuários autorizados.
+
+Registro de logs para auditoria e melhoria contínua.
+
+Importante: A IA deve utilizar um provedor de modelos de linguagem real (como APIs de LLM compatíveis) e não gerar respostas simuladas ou pré-programadas. Todas as respostas devem ser produzidas dinamicamente com base no contexto da conversa e na base de conhecimento da empresa.
