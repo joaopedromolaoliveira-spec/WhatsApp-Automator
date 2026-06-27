@@ -3,20 +3,36 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: WhatsApp AI Platform API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: whatsapp
+    description: WhatsApp connection management
+  - name: conversations
+    description: Conversations and messages
+  - name: ai
+    description: AI configuration and knowledge base
+  - name: plans
+    description: Subscription plans
+  - name: billing
+    description: Billing and payments
+  - name: admin
+    description: Admin operations
+  - name: dashboard
+    description: Dashboard stats
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +40,1072 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # AUTH
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: Registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  # WHATSAPP
+  /whatsapp/connect:
+    post:
+      operationId: connectWhatsapp
+      tags: [whatsapp]
+      summary: Initiate WhatsApp connection (creates session, returns QR code or pairing code)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WhatsappConnectInput"
+      responses:
+        "200":
+          description: Connection initiated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WhatsappConnectResponse"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /whatsapp/status:
+    get:
+      operationId: getWhatsappStatus
+      tags: [whatsapp]
+      summary: Get current WhatsApp connection status
+      responses:
+        "200":
+          description: Status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WhatsappStatus"
+
+  /whatsapp/disconnect:
+    post:
+      operationId: disconnectWhatsapp
+      tags: [whatsapp]
+      summary: Disconnect WhatsApp session
+      responses:
+        "200":
+          description: Disconnected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /whatsapp/qr:
+    get:
+      operationId: getWhatsappQr
+      tags: [whatsapp]
+      summary: Get current QR code image (base64)
+      responses:
+        "200":
+          description: QR code
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WhatsappQrResponse"
+
+  # CONVERSATIONS
+  /conversations:
+    get:
+      operationId: listConversations
+      tags: [conversations]
+      summary: List conversations
+      parameters:
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [open, human, closed, all]
+          required: false
+        - in: query
+          name: search
+          schema:
+            type: string
+          required: false
+        - in: query
+          name: limit
+          schema:
+            type: integer
+          required: false
+        - in: query
+          name: offset
+          schema:
+            type: integer
+          required: false
+      responses:
+        "200":
+          description: Conversations list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConversationListResponse"
+
+  /conversations/{id}:
+    get:
+      operationId: getConversation
+      tags: [conversations]
+      summary: Get a conversation with messages
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      responses:
+        "200":
+          description: Conversation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConversationDetail"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /conversations/{id}/takeover:
+    post:
+      operationId: takeoverConversation
+      tags: [conversations]
+      summary: Human agent takes over conversation (pauses AI)
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      responses:
+        "200":
+          description: Taken over
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /conversations/{id}/release:
+    post:
+      operationId: releaseConversation
+      tags: [conversations]
+      summary: Release conversation back to AI
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      responses:
+        "200":
+          description: Released
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /conversations/{id}/messages:
+    post:
+      operationId: sendMessage
+      tags: [conversations]
+      summary: Send a message to a conversation
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MessageInput"
+      responses:
+        "201":
+          description: Message sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+
+  # AI CONFIGURATION
+  /ai/config:
+    get:
+      operationId: getAiConfig
+      tags: [ai]
+      summary: Get AI configuration
+      responses:
+        "200":
+          description: AI config
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiConfig"
+    put:
+      operationId: updateAiConfig
+      tags: [ai]
+      summary: Update AI configuration
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AiConfigInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiConfig"
+
+  # KNOWLEDGE BASE
+  /knowledge:
+    get:
+      operationId: listKnowledgeItems
+      tags: [ai]
+      summary: List knowledge base items
+      responses:
+        "200":
+          description: Knowledge items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/KnowledgeItem"
+    post:
+      operationId: createKnowledgeItem
+      tags: [ai]
+      summary: Add knowledge base item
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/KnowledgeInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KnowledgeItem"
+
+  /knowledge/{id}:
+    put:
+      operationId: updateKnowledgeItem
+      tags: [ai]
+      summary: Update knowledge base item
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/KnowledgeUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KnowledgeItem"
+    delete:
+      operationId: deleteKnowledgeItem
+      tags: [ai]
+      summary: Delete knowledge base item
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      responses:
+        "204":
+          description: Deleted
+
+  # PLANS
+  /plans:
+    get:
+      operationId: listPlans
+      tags: [plans]
+      summary: List all subscription plans
+      responses:
+        "200":
+          description: Plans
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Plan"
+    post:
+      operationId: createPlan
+      tags: [plans]
+      summary: Create a plan (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlanInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Plan"
+
+  /plans/{id}:
+    put:
+      operationId: updatePlan
+      tags: [plans]
+      summary: Update a plan (admin only)
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlanUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Plan"
+    delete:
+      operationId: deletePlan
+      tags: [plans]
+      summary: Delete a plan (admin only)
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      responses:
+        "204":
+          description: Deleted
+
+  # BILLING
+  /billing/subscribe:
+    post:
+      operationId: createCheckoutSession
+      tags: [billing]
+      summary: Create Stripe checkout session for a plan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CheckoutInput"
+      responses:
+        "200":
+          description: Checkout URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CheckoutResponse"
+
+  /billing/portal:
+    post:
+      operationId: createBillingPortal
+      tags: [billing]
+      summary: Create Stripe billing portal session
+      responses:
+        "200":
+          description: Portal URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BillingPortalResponse"
+
+  /billing/subscription:
+    get:
+      operationId: getSubscription
+      tags: [billing]
+      summary: Get current user's subscription
+      responses:
+        "200":
+          description: Subscription
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Subscription"
+
+  /billing/webhook:
+    post:
+      operationId: stripeWebhook
+      tags: [billing]
+      summary: Stripe webhook handler
+      responses:
+        "200":
+          description: Received
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  # ADMIN
+  /admin/users:
+    get:
+      operationId: adminListUsers
+      tags: [admin]
+      summary: List all users (admin only)
+      parameters:
+        - in: query
+          name: limit
+          schema:
+            type: integer
+          required: false
+        - in: query
+          name: offset
+          schema:
+            type: integer
+          required: false
+      responses:
+        "200":
+          description: Users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UserAdmin"
+
+  /admin/users/{id}:
+    patch:
+      operationId: adminUpdateUser
+      tags: [admin]
+      summary: Update user (admin only)
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminUserUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserAdmin"
+
+  /admin/users/{id}/block:
+    post:
+      operationId: adminBlockUser
+      tags: [admin]
+      summary: Block a user (admin only)
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      responses:
+        "200":
+          description: Blocked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /admin/users/{id}/unblock:
+    post:
+      operationId: adminUnblockUser
+      tags: [admin]
+      summary: Unblock a user (admin only)
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      responses:
+        "200":
+          description: Unblocked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  # DASHBOARD STATS
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      tags: [dashboard]
+      summary: Get dashboard overview stats
+      responses:
+        "200":
+          description: Stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /dashboard/recent-conversations:
+    get:
+      operationId: getRecentConversations
+      tags: [dashboard]
+      summary: Get recent conversations for dashboard
+      responses:
+        "200":
+          description: Recent conversations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ConversationSummary"
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
 
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+
+    SuccessResponse:
+      type: object
+      required: [success]
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+
+    # AUTH SCHEMAS
+    RegisterInput:
+      type: object
+      required: [email, password, name]
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+          minLength: 6
+        name:
+          type: string
+
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+
+    AuthResponse:
+      type: object
+      required: [user]
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+
+    User:
+      type: object
+      required: [id, email, name, role, planId, trialEndsAt, isBlocked, createdAt]
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        name:
+          type: string
+        role:
+          type: string
+          enum: [user, admin]
+        planId:
+          type: ["integer", "null"]
+        planName:
+          type: ["string", "null"]
+        trialEndsAt:
+          type: ["string", "null"]
+        isBlocked:
+          type: boolean
+        stripeCustomerId:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    UserAdmin:
+      type: object
+      required: [id, email, name, role, planId, isBlocked, createdAt, trialEndsAt]
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        name:
+          type: string
+        role:
+          type: string
+          enum: [user, admin]
+        planId:
+          type: ["integer", "null"]
+        planName:
+          type: ["string", "null"]
+        isBlocked:
+          type: boolean
+        trialEndsAt:
+          type: ["string", "null"]
+        stripeCustomerId:
+          type: ["string", "null"]
+        whatsappStatus:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    AdminUserUpdate:
+      type: object
+      properties:
+        role:
+          type: string
+          enum: [user, admin]
+        isBlocked:
+          type: boolean
+        planId:
+          type: ["integer", "null"]
+
+    # WHATSAPP SCHEMAS
+    WhatsappConnectInput:
+      type: object
+      required: [method]
+      properties:
+        method:
+          type: string
+          enum: [qr, phone]
+        phoneNumber:
+          type: ["string", "null"]
+
+    WhatsappConnectResponse:
+      type: object
+      required: [sessionId, method]
+      properties:
+        sessionId:
+          type: string
+        method:
+          type: string
+        qrCode:
+          type: ["string", "null"]
+        pairingCode:
+          type: ["string", "null"]
+        status:
+          type: string
+
+    WhatsappStatus:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [connected, connecting, disconnected, qr_ready, pairing]
+        phoneNumber:
+          type: ["string", "null"]
+        profileName:
+          type: ["string", "null"]
+        profilePicture:
+          type: ["string", "null"]
+        sessionId:
+          type: ["string", "null"]
+
+    WhatsappQrResponse:
+      type: object
+      required: [qrCode, status]
+      properties:
+        qrCode:
+          type: ["string", "null"]
+        status:
+          type: string
+
+    # CONVERSATION SCHEMAS
+    ConversationListResponse:
+      type: object
+      required: [conversations, total]
+      properties:
+        conversations:
+          type: array
+          items:
+            $ref: "#/components/schemas/ConversationSummary"
+        total:
+          type: integer
+
+    ConversationSummary:
+      type: object
+      required: [id, contactName, contactPhone, status, lastMessageAt, messageCount, isAiActive]
+      properties:
+        id:
+          type: integer
+        contactName:
+          type: string
+        contactPhone:
+          type: string
+        status:
+          type: string
+          enum: [open, human, closed]
+        lastMessage:
+          type: ["string", "null"]
+        lastMessageAt:
+          type: string
+        messageCount:
+          type: integer
+        isAiActive:
+          type: boolean
+        unreadCount:
+          type: integer
+
+    ConversationDetail:
+      type: object
+      required: [id, contactName, contactPhone, status, isAiActive, messages]
+      properties:
+        id:
+          type: integer
+        contactName:
+          type: string
+        contactPhone:
+          type: string
+        status:
+          type: string
+        isAiActive:
+          type: boolean
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/Message"
+
+    Message:
+      type: object
+      required: [id, conversationId, content, sender, createdAt]
+      properties:
+        id:
+          type: integer
+        conversationId:
+          type: integer
+        content:
+          type: string
+        sender:
+          type: string
+          enum: [customer, ai, agent]
+        createdAt:
+          type: string
+
+    MessageInput:
+      type: object
+      required: [content]
+      properties:
+        content:
+          type: string
+
+    # AI SCHEMAS
+    AiConfig:
+      type: object
+      required: [id, systemPrompt, isEnabled, model]
+      properties:
+        id:
+          type: integer
+        systemPrompt:
+          type: string
+        isEnabled:
+          type: boolean
+        model:
+          type: string
+        temperature:
+          type: number
+        humanTransferKeywords:
+          type: string
+
+    AiConfigInput:
+      type: object
+      properties:
+        systemPrompt:
+          type: string
+        isEnabled:
+          type: boolean
+        model:
+          type: string
+        temperature:
+          type: number
+        humanTransferKeywords:
+          type: string
+
+    KnowledgeItem:
+      type: object
+      required: [id, title, content, category, createdAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        content:
+          type: string
+        category:
+          type: string
+        createdAt:
+          type: string
+
+    KnowledgeInput:
+      type: object
+      required: [title, content, category]
+      properties:
+        title:
+          type: string
+        content:
+          type: string
+        category:
+          type: string
+
+    KnowledgeUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        content:
+          type: string
+        category:
+          type: string
+
+    # PLAN SCHEMAS
+    Plan:
+      type: object
+      required: [id, name, price, interval, maxConversations, maxKnowledgeItems, aiEnabled, isActive]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: ["string", "null"]
+        price:
+          type: number
+        interval:
+          type: string
+          enum: [month, year]
+        stripePriceId:
+          type: ["string", "null"]
+        maxConversations:
+          type: integer
+        maxKnowledgeItems:
+          type: integer
+        aiEnabled:
+          type: boolean
+        isActive:
+          type: boolean
+
+    PlanInput:
+      type: object
+      required: [name, price, interval, maxConversations, maxKnowledgeItems, aiEnabled]
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        interval:
+          type: string
+          enum: [month, year]
+        stripePriceId:
+          type: string
+        maxConversations:
+          type: integer
+        maxKnowledgeItems:
+          type: integer
+        aiEnabled:
+          type: boolean
+
+    PlanUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        interval:
+          type: string
+          enum: [month, year]
+        stripePriceId:
+          type: string
+        maxConversations:
+          type: integer
+        maxKnowledgeItems:
+          type: integer
+        aiEnabled:
+          type: boolean
+        isActive:
+          type: boolean
+
+    # BILLING SCHEMAS
+    CheckoutInput:
+      type: object
+      required: [planId]
+      properties:
+        planId:
+          type: integer
+
+    CheckoutResponse:
+      type: object
+      required: [url]
+      properties:
+        url:
+          type: string
+
+    BillingPortalResponse:
+      type: object
+      required: [url]
+      properties:
+        url:
+          type: string
+
+    Subscription:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [active, trial, expired, none, canceled]
+        planId:
+          type: ["integer", "null"]
+        planName:
+          type: ["string", "null"]
+        currentPeriodEnd:
+          type: ["string", "null"]
+        trialEndsAt:
+          type: ["string", "null"]
+
+    # DASHBOARD SCHEMAS
+    DashboardStats:
+      type: object
+      required: [totalConversations, openConversations, aiResponseRate, totalMessages, humanTakeovers, avgResponseTime]
+      properties:
+        totalConversations:
+          type: integer
+        openConversations:
+          type: integer
+        aiResponseRate:
+          type: number
+        totalMessages:
+          type: integer
+        humanTakeovers:
+          type: integer
+        avgResponseTime:
+          type: number
+        connectionsStatus:
+          type: string
