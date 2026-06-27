@@ -62,12 +62,13 @@ export async function getSessionStatus(sessionId: string): Promise<{
   status: string;
   me?: { id: string; pushName?: string };
 }> {
-  return wahaFetch(`/api/sessions/${sessionId}`);
+  const data = await wahaFetch(`/api/sessions/${sessionId}`) as any;
+  return data;
 }
 
 export async function getQrCode(sessionId: string): Promise<{ qr?: string }> {
   try {
-    const data = await wahaFetch(`/api/${sessionId}/auth/qr?format=base64`);
+    const data = await wahaFetch(`/api/${sessionId}/auth/qr?format=base64`) as any;
     return { qr: data.value || data.qr || data };
   } catch {
     return { qr: undefined };
@@ -78,7 +79,7 @@ export async function requestPairingCode(sessionId: string, phoneNumber: string)
   const data = await wahaFetch(`/api/${sessionId}/auth/request-code`, {
     method: "POST",
     body: JSON.stringify({ phoneNumber }),
-  });
+  }) as any;
   return data.code || data.pairingCode || "";
 }
 
