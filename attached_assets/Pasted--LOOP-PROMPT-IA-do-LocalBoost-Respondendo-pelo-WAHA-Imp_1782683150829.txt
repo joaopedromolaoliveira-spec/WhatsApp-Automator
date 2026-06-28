@@ -1,0 +1,58 @@
+# LOOP PROMPT — IA do LocalBoost Respondendo pelo WAHA
+
+Implemente um fluxo completo onde todas as mensagens recebidas pelo WhatsApp através da integração WAHA sejam processadas automaticamente pela IA nativa do LocalBoost.
+
+## Fluxo obrigatório
+
+1. O WAHA recebe uma nova mensagem do WhatsApp.
+2. O evento é enviado imediatamente para o backend do LocalBoost.
+3. O backend identifica a sessão e o usuário proprietário daquela conexão.
+4. O histórico da conversa é carregado.
+5. A mensagem é enviada para a IA do aplicativo.
+6. A IA analisa o contexto completo da conversa.
+7. A IA consulta a base de conhecimento da empresa.
+8. A IA gera uma resposta inteligente em linguagem natural.
+9. O backend envia essa resposta de volta ao WAHA.
+10. O WAHA responde automaticamente ao cliente no WhatsApp.
+11. O histórico da conversa é salvo.
+12. O sistema permanece aguardando novas mensagens e repete continuamente esse processo.
+
+## LOOP CONTÍNUO
+
+Sempre que chegar uma nova mensagem no WAHA:
+
+Receber mensagem → Identificar usuário → Carregar histórico → Consultar base de conhecimento → Processar pela IA → Gerar resposta → Enviar resposta pelo WAHA → Salvar conversa → Aguardar próxima mensagem → Repetir indefinidamente.
+
+## Regras da IA
+
+* Nunca utilizar respostas fixas quando a IA puder gerar uma resposta contextual.
+* Sempre responder utilizando a IA do LocalBoost.
+* Considerar todo o histórico da conversa antes de responder.
+* Interpretar perguntas mesmo com erros de digitação.
+* Fazer perguntas quando faltar informação.
+* Responder de forma natural, profissional e humanizada.
+* Aprender com a base de conhecimento cadastrada pelo administrador.
+* Nunca responder utilizando apenas palavras-chave simples.
+* Priorizar informações da empresa (produtos, serviços, preços, horários, documentos e FAQs).
+
+## Integração WAHA
+
+A integração WAHA deve funcionar apenas como ponte de comunicação com o WhatsApp.
+
+Fluxo:
+
+WhatsApp ⇄ WAHA ⇄ Backend do LocalBoost ⇄ IA do LocalBoost ⇄ Backend ⇄ WAHA ⇄ WhatsApp
+
+O WAHA não deve gerar respostas. Toda inteligência deve estar concentrada na IA do LocalBoost.
+
+## Tempo Real
+
+* Receber mensagens instantaneamente via Webhook.
+* Responder automaticamente em poucos segundos.
+* Suportar múltiplas conversas simultâneas.
+* Atualizar o status das conversas em tempo real.
+* Funcionar continuamente 24 horas por dia.
+
+## Objetivo Final
+
+Criar um atendimento totalmente automático em que qualquer mensagem recebida pelo WhatsApp através do WAHA seja imediatamente enviada para a IA do LocalBoost, que analisa o contexto, consulta a base de conhecimento, gera uma resposta inteligente e envia essa resposta automaticamente ao cliente pelo WhatsApp, repetindo esse fluxo continuamente enquanto houver novas mensagens.
