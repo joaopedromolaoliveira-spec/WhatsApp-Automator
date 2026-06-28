@@ -51,6 +51,12 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
     return;
   }
 
+  // Auto-block users whose trial expired and have no paid plan
+  if (!user.isBlocked && !user.planId && user.trialEndsAt && user.trialEndsAt < new Date()) {
+    await db.update(usersTable).set({ isBlocked: true }).where(eq(usersTable.id, uid));
+    user.isBlocked = true;
+  }
+
   (req as any).user = user;
   next();
 }

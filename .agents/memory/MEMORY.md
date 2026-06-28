@@ -1,0 +1,1 @@
+- [Stripe Plans](stripe-plans.md) — Stripe price IDs for R$27/mo and R$270/yr; DB plan ids 1 and 2.

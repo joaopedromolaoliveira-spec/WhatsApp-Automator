@@ -1,0 +1,253 @@
+Quero que o aplicativo LocalBoost seja modificado para que a conexão com o WAHA (WhatsApp HTTP API) seja 100% automática, sem exigir configuração manual do usuário.
+
+Requisitos
+
+ Remova completamente os campos para inserir:
+
+ URL da API
+
+ API Key
+
+ Session Name
+
+ Token
+
+ Qualquer configuração técnica do WAHA
+
+ O usuário não deve precisar preencher nenhuma informação manualmente.
+
+Fluxo desejado
+
+ O usuário cria sua conta ou faz login.
+
+ Ao acessar o painel, o sistema cria automaticamente uma sessão WAHA exclusiva para aquele usuário.
+
+ O backend gera automaticamente o QR Code dessa sessão.
+
+ O QR Code aparece na tela instantaneamente.
+
+ O usuário apenas abre o WhatsApp → Aparelhos conectados → Conectar aparelho e escaneia o QR Code.
+
+ Após a leitura, o sistema detecta automaticamente que o WhatsApp foi conectado.
+
+ O status muda para Conectado em tempo real.
+
+ A sessão fica salva permanentemente no servidor.
+
+ Quando o usuário voltar ao sistema, não deve ser necessário escanear novamente, exceto se o WhatsApp desconectar.
+
+Backend
+
+ Criar automaticamente uma sessão WAHA para cada usuário.
+
+ Associar a sessão ao ID do usuário.
+
+ Armazenar as sessões no banco de dados.
+
+ Reconectar automaticamente quando possível.
+
+ Atualizar o status da conexão em tempo real usando WebSocket ou Server-Sent Events.
+
+Interface
+
+A página de conexão deve conter apenas:
+
+ QR Code
+
+ Status da conexão
+
+ Nome do dispositivo conectado
+
+ Botão "Atualizar QR Code" (caso expire)
+
+ Botão "Desconectar"
+
+Não deve existir nenhum campo para configuração manual.
+
+Segurança
+
+ Cada usuário acessa apenas sua própria sessão.
+
+ As sessões devem ser isoladas.
+
+ O backend nunca deve expor tokens ou credenciais ao frontend.
+
+ Todas as chamadas devem ser autenticadas.
+
+Objetivo
+
+O LocalBoost deve funcionar como o WhatsApp Web: o usuário entra no sistema, visualiza imediatamente um QR Code e conecta seu WhatsApp apenas escaneando o código, sem configurar URL, API Key, Session Name ou qualquer outra informação técnica. Todo o gerenciamento do WAHA deve acontecer automaticamente no backend, proporcionando uma experiência simples, rápida e transparente para o usuário.       Desenvolva uma IA completa e inteligente integrada ao LocalBoost, capaz de conversar naturalmente com clientes pelo WhatsApp utilizando um modelo de linguagem (LLM), como GPT ou equivalente.
+
+A IA deve compreender contexto, manter memória da conversa, interpretar perguntas, responder naturalmente e agir como um atendente humano. Ela não deve utilizar respostas fixas, menus engessados ou palavras-chave simples.
+
+Funcionalidades
+
+ Conversação natural em português.
+
+ Compreensão de contexto durante toda a conversa.
+
+ Memória do histórico do cliente.
+
+ Respostas inteligentes e personalizadas.
+
+ Capacidade de fazer perguntas quando faltar informação.
+
+ Identificar intenção do cliente.
+
+ Entender erros de digitação.
+
+ Reconhecer diferentes formas de fazer a mesma pergunta.
+
+ Manter personalidade profissional e amigável.
+
+ Responder instantaneamente.
+
+Base de conhecimento
+
+A IA deve utilizar uma base de conhecimento criada pelo administrador.
+
+Ela deve responder utilizando:
+
+ produtos;
+
+ serviços;
+
+ preços;
+
+ horários;
+
+ endereço;
+
+ perguntas frequentes;
+
+ documentos enviados;
+
+ PDFs;
+
+ arquivos DOCX;
+
+ planilhas;
+
+ páginas do site;
+
+ links informados pelo administrador.
+
+Sempre que possível, responder utilizando essas informações antes de criar uma resposta genérica.
+
+Memória
+
+A IA deve lembrar informações do cliente, como:
+
+ nome;
+
+ última conversa;
+
+ pedidos anteriores;
+
+ preferências;
+
+ cidade;
+
+ histórico de atendimento.
+
+Ações automáticas
+
+A IA deve conseguir:
+
+ criar agendamentos;
+
+ consultar informações do sistema;
+
+ responder dúvidas;
+
+ encaminhar para um atendente humano quando necessário;
+
+ enviar imagens;
+
+ enviar PDFs;
+
+ enviar documentos;
+
+ enviar localização;
+
+ enviar áudios gerados por IA;
+
+ enviar vídeos cadastrados;
+
+ registrar atendimentos.
+
+Integrações
+
+Integrar com:
+
+ WhatsApp (WAHA)
+
+ OpenAI GPT
+
+ Google Calendar
+
+ Supabase
+
+ PostgreSQL
+
+ APIs REST
+
+ Webhooks
+
+Aprendizado
+
+A IA deve aprender continuamente com:
+
+ documentos enviados;
+
+ novos produtos;
+
+ novas perguntas respondidas pelo administrador;
+
+ alterações na base de conhecimento.
+
+Sem necessidade de alterar o código.
+
+Painel Administrativo
+
+Criar um painel onde o administrador possa:
+
+ configurar o comportamento da IA;
+
+ editar instruções;
+
+ visualizar conversas;
+
+ adicionar documentos;
+
+ remover documentos;
+
+ treinar a IA;
+
+ definir horários de atendimento;
+
+ configurar mensagens automáticas;
+
+ acompanhar métricas.
+
+Requisitos técnicos
+
+ Respostas em tempo real.
+
+ Streaming de resposta.
+
+ Baixa latência.
+
+ Alta disponibilidade.
+
+ Arquitetura escalável.
+
+ Suporte a múltiplos usuários simultâneos.
+
+ Isolamento dos dados de cada empresa (multi-tenant).
+
+ Segurança com autenticação e autorização.
+
+Objetivo
+
+O LocalBoost deve possuir uma IA realmente inteligente, semelhante aos principais assistentes de IA do mercado. Ela deve compreender linguagem natural, conversar de forma fluida, utilizar a base de conhecimento da empresa, executar ações quando autorizado e oferecer um atendimento humanizado, rápido e eficiente, eliminando respostas engessadas e proporcionando uma experiência profissional para os clientes no WhatsApp.

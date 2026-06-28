@@ -1,0 +1,58 @@
+Remover Configuração Manual do WAHA e Automatizar a Conexão
+Objetivo
+O usuário final não deve configurar WAHA manualmente. A plataforma deve funcionar imediatamente após o login, sem exigir conhecimento técnico.
+Remover da Interface
+Remover completamente da área do usuário:
+Campo URL Base WAHA
+Campo API Key
+Campo Webhook URL
+Botão Salvar Configuração
+Essas configurações devem existir apenas no backend ou em uma área exclusiva para administradores do sistema.
+Configuração Automática
+Ao iniciar a aplicação:
+A URL da instância WAHA deve ser carregada automaticamente a partir das variáveis de ambiente do servidor.
+A API Key deve ser carregada automaticamente das variáveis de ambiente.
+O webhook deve ser registrado automaticamente na criação da sessão.
+O usuário não deve visualizar nenhuma dessas informações.
+Fluxo do Usuário
+Após fazer login, o usuário deve apenas:
+Clicar em Conectar WhatsApp.
+Escolher:
+Conectar por QR Code.
+Conectar por número de telefone (caso suportado pelo provedor).
+Aguardar a conexão.
+Utilizar normalmente a plataforma.
+Nenhuma configuração técnica deve ser solicitada.
+Criação Automática da Sessão
+Ao clicar em "Conectar WhatsApp", o backend deve:
+Criar automaticamente uma sessão WAHA para o usuário.
+Gerar um identificador único para a sessão.
+Registrar o webhook automaticamente.
+Gerar o QR Code válido.
+Monitorar o status da conexão.
+Restaurar a sessão quando possível.
+Tudo isso deve ocorrer sem intervenção do usuário.
+Segurança
+A URL da instância WAHA e a API Key:
+Nunca devem ser expostas ao frontend.
+Nunca devem aparecer no HTML.
+Nunca devem aparecer no JavaScript enviado ao navegador.
+Devem permanecer apenas no backend e em variáveis de ambiente.
+Experiência do Usuário
+O usuário deve enxergar apenas:
+Botão Conectar WhatsApp
+QR Code (quando necessário)
+Status da conexão (Conectando, Conectado ou Desconectado)
+Número conectado
+Nome do perfil
+Foto do perfil
+Nada mais.
+Funcionamento Esperado
+Depois da conexão:
+O WhatsApp deve permanecer conectado.
+Receber mensagens reais dos clientes.
+Enviar mensagens reais.
+A IA deve responder automaticamente conforme as regras configuradas.
+Os atendentes devem poder assumir conversas quando necessário.
+Todas as mensagens devem ser sincronizadas em tempo real entre os dispositivos autorizados.
+Importante: A plataforma deve implementar essa automação utilizando um backend e uma integração real com o provedor de WhatsApp escolhido. O frontend não deve exigir que o usuário informe URL, API Key ou outros dados técnicos para conectar sua conta. e conectar com stripe e waha e faça que o admin possa editar planos e faça que depois dos 7 dias os users com plano free eles sejam bloqueados e sejam obrigados a pagar pelo menos o plano basico

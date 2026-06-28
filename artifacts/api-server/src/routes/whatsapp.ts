@@ -134,6 +134,53 @@ router.get("/whatsapp/qr", requireAuth, async (req, res): Promise<void> => {
   }
 });
 
+// Auto-connect: creates session if needed and returns QR + status (no user input required)
+router.post("/whatsapp/auto-connect", requireAuth, async (req, res): Promise<void> => {
+  const user = (req as any).user;
+  const sessionId = `user_${user.id}`;
+
+  let [session] = await db.select().from(whatsappSessionsTable)
+    .where(eq(whatsappSessionsTable.userId, user.id)).limit(1);
+
+  if (!session) {
+    try {
+      await waha.createSession(sessionId, getWebhookUrl(req));
+      await waha.startSession(sessionId);
+    } catch (e) {
+      req.log.warn({ err: e }, "WAHA auto-connect - session may already exist");
+    }
+    [session] = await db.insert(whatsappSessionsTable).values({
+      userId: user.id,
+      sessionId,
+      status: "connecting",
+    }).returning() as any;
+  } else if (session.status !== "connected") {
+    try {
+      await waha.startSession(sessionId);
+    } catch (e) {
+      req.log.warn({ err: e }, "WAHA restart failed, continuing");
+    }
+  }
+
+  let qrCode: string | null = null;
+  if (session?.status !== "connected") {
+    try {
+      const qrData = await waha.getQrCode(sessionId);
+      qrCode = qrData.qr ?? null;
+    } catch (e) {
+      req.log.warn({ err: e }, "QR not ready yet");
+    }
+  }
+
+  res.json({
+    sessionId,
+    status: session?.status ?? "connecting",
+    qrCode,
+    phoneNumber: session?.phoneNumber ?? null,
+    profileName: session?.profileName ?? null,
+  });
+});
+
 // Webhook from WAHA
 router.post("/whatsapp/webhook", async (req, res): Promise<void> => {
   const { event, session, payload } = req.body;
@@ -201,7 +248,8 @@ router.post("/whatsapp/webhook", async (req, res): Promise<void> => {
     // AI response if active
     if (convo.isAiActive) {
       try {
-        const { generateAiResponse } = await import("../lib/ai");
+        const { generateAiResponse, ensureAiConfig } = await import("../lib/ai");
+        await ensureAiConfig(sess.userId);
         const aiText = await generateAiResponse(sess.userId, convo.id, content);
         if (aiText) {
           const [aiMsg] = await db.insert(messagesTable).values({
