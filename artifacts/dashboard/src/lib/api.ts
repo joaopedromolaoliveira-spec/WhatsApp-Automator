@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import {
   getMe,
   getGetMeQueryKey,
@@ -143,5 +143,17 @@ export function useAdminListUsers(params?: AdminListUsersParams, opts?: { query?
     queryKey: getAdminListUsersQueryKey(params),
     queryFn: () => adminListUsers(params),
     ...opts?.query,
+  });
+}
+
+export function useAdminSetUserPlan() {
+  return useMutation({
+    mutationFn: ({ userId, planId }: { userId: number; planId: number | null }) =>
+      fetch(`/api/admin/users/${userId}/plan`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ planId }),
+        credentials: "include",
+      }).then((r) => r.json()),
   });
 }

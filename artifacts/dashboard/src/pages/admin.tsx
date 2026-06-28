@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useAdminBlockUser, useAdminUnblockUser, useCreatePlan, useUpdatePlan, useDeletePlan } from "@workspace/api-client-react";
-import { useAdminListUsers, getAdminListUsersQueryKey, useListPlans, getListPlansQueryKey } from "@/lib/api";
+import { useAdminListUsers, getAdminListUsersQueryKey, useListPlans, getListPlansQueryKey, useAdminSetUserPlan } from "@/lib/api";
 import { useQueryClient } from "@tanstack/react-query";
 import { Layout } from "@/components/layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,7 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { Search, Shield, Ban, CheckCircle2, Plus, Pencil, Trash2, Users, Package, CreditCard, Loader2 } from "lucide-react";
+import { Search, Shield, Ban, CheckCircle2, Plus, Pencil, Trash2, Users, Package, CreditCard, Loader2, Crown } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 type Tab = "users" | "plans";
@@ -28,6 +28,18 @@ interface Plan {
   isActive: boolean;
 }
 
+interface UserRow {
+  id: number;
+  email: string;
+  name: string;
+  role: string;
+  planId: number | null;
+  planName: string | null;
+  isBlocked: boolean;
+  trialEndsAt: string | null;
+  stripeCustomerId: string | null;
+}
+
 const emptyForm = { name: "", description: "", price: 0, interval: "month", stripePriceId: "", maxConversations: 100, maxKnowledgeItems: 50, aiEnabled: true, isActive: true };
 
 export default function Admin() {
@@ -38,9 +50,13 @@ export default function Admin() {
   const [planDialog, setPlanDialog] = useState<{ open: boolean; editing: Plan | null }>({ open: false, editing: null });
   const [planForm, setPlanForm] = useState(emptyForm);
 
+  // Plan assignment dialog state
+  const [assignDialog, setAssignDialog] = useState<{ open: boolean; user: UserRow | null; selectedPlanId: string }>({ open: false, user: null, selectedPlanId: "" });
+
   const { data: users, isLoading: usersLoading } = useAdminListUsers();
   const blockUser = useAdminBlockUser();
   const unblockUser = useAdminUnblockUser();
+  const setUserPlan = useAdminSetUserPlan();
 
   const { data: plans, isLoading: plansLoading } = useListPlans();
   const createPlan = useCreatePlan();
@@ -56,6 +72,23 @@ export default function Admin() {
   const handleUnblock = (id: number) => {
     unblockUser.mutate({ id } as any, {
       onSuccess: () => { queryClient.invalidateQueries({ queryKey: getAdminListUsersQueryKey() }); toast({ title: "Usuario desbloqueado" }); }
+    });
+  };
+
+  const openAssignPlan = (user: UserRow) => {
+    setAssignDialog({ open: true, user, selectedPlanId: user.planId ? String(user.planId) : "" });
+  };
+
+  const handleAssignPlan = () => {
+    if (!assignDialog.user) return;
+    const planId = assignDialog.selectedPlanId ? Number(assignDialog.selectedPlanId) : null;
+    setUserPlan.mutate({ userId: assignDialog.user.id, planId }, {
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: getAdminListUsersQueryKey() });
+        setAssignDialog({ open: false, user: null, selectedPlanId: "" });
+        toast({ title: planId ? "Plano atribuido com sucesso" : "Plano removido" });
+      },
+      onError: () => toast({ title: "Erro ao atribuir plano", variant: "destructive" }),
     });
   };
 
@@ -92,8 +125,9 @@ export default function Admin() {
     });
   };
 
-  const filtered = users?.filter((u) => !search || u.email.toLowerCase().includes(search.toLowerCase()) || (u.name || "").toLowerCase().includes(search.toLowerCase())) || [];
+  const filtered = (users as UserRow[] | undefined)?.filter((u) => !search || u.email.toLowerCase().includes(search.toLowerCase()) || (u.name || "").toLowerCase().includes(search.toLowerCase())) || [];
   const isPlanSaving = createPlan.isPending || updatePlan.isPending;
+  const activePlans = (plans as Plan[] | undefined)?.filter((p) => p.isActive) ?? [];
 
   return (
     <Layout>
@@ -105,9 +139,9 @@ export default function Admin() {
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
           <Card><CardContent className="pt-4 pb-4"><p className="text-xs text-muted-foreground">Total</p><p className="text-xl font-bold">{users?.length ?? 0}</p></CardContent></Card>
-          <Card><CardContent className="pt-4 pb-4"><p className="text-xs text-muted-foreground">Com plano</p><p className="text-xl font-bold">{users?.filter((u) => u.planId).length ?? 0}</p></CardContent></Card>
-          <Card><CardContent className="pt-4 pb-4"><p className="text-xs text-muted-foreground">Em trial</p><p className="text-xl font-bold">{users?.filter((u) => !u.planId && u.trialEndsAt && new Date(u.trialEndsAt) > new Date()).length ?? 0}</p></CardContent></Card>
-          <Card><CardContent className="pt-4 pb-4"><p className="text-xs text-muted-foreground">Bloqueados</p><p className="text-xl font-bold text-destructive">{users?.filter((u) => u.isBlocked).length ?? 0}</p></CardContent></Card>
+          <Card><CardContent className="pt-4 pb-4"><p className="text-xs text-muted-foreground">Com plano</p><p className="text-xl font-bold">{(users as UserRow[] | undefined)?.filter((u) => u.planId).length ?? 0}</p></CardContent></Card>
+          <Card><CardContent className="pt-4 pb-4"><p className="text-xs text-muted-foreground">Em trial</p><p className="text-xl font-bold">{(users as UserRow[] | undefined)?.filter((u) => !u.planId && u.trialEndsAt && new Date(u.trialEndsAt) > new Date()).length ?? 0}</p></CardContent></Card>
+          <Card><CardContent className="pt-4 pb-4"><p className="text-xs text-muted-foreground">Bloqueados</p><p className="text-xl font-bold text-destructive">{(users as UserRow[] | undefined)?.filter((u) => u.isBlocked).length ?? 0}</p></CardContent></Card>
         </div>
 
         <div className="flex gap-1 p-1 bg-muted rounded-lg mb-5 w-fit">
@@ -153,7 +187,17 @@ export default function Admin() {
                             </div>
                             <p className="text-xs text-muted-foreground">{u.email}</p>
                           </div>
-                          <div className="shrink-0">
+                          <div className="shrink-0 flex items-center gap-2">
+                            <Button
+                              data-testid={`button-assign-plan-${u.id}`}
+                              size="sm"
+                              variant="outline"
+                              onClick={() => openAssignPlan(u)}
+                              className="gap-1 text-xs"
+                            >
+                              <Crown className="w-3 h-3" />
+                              {u.planId ? "Plano" : "Atribuir"}
+                            </Button>
                             {u.isBlocked ? (
                               <Button data-testid={`button-unblock-${u.id}`} size="sm" variant="outline" onClick={() => handleUnblock(u.id)} disabled={unblockUser.isPending} className="text-primary border-primary hover:bg-primary/10">
                                 <CheckCircle2 className="w-3 h-3 mr-1" />Desbloquear
@@ -230,6 +274,54 @@ export default function Admin() {
         )}
       </div>
 
+      {/* Assign Plan Dialog */}
+      <Dialog open={assignDialog.open} onOpenChange={(open) => { if (!open) setAssignDialog({ open: false, user: null, selectedPlanId: "" }); }}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2"><Crown className="w-4 h-4 text-primary" />Atribuir Plano</DialogTitle>
+          </DialogHeader>
+          {assignDialog.user && (
+            <div className="py-2 space-y-4">
+              <div className="p-3 bg-muted rounded-lg">
+                <p className="text-sm font-medium">{assignDialog.user.name || assignDialog.user.email}</p>
+                <p className="text-xs text-muted-foreground">{assignDialog.user.email}</p>
+                {assignDialog.user.planId && (
+                  <p className="text-xs text-primary mt-1">Plano atual: {assignDialog.user.planName}</p>
+                )}
+              </div>
+              <div className="space-y-1.5">
+                <Label>Selecionar plano</Label>
+                <select
+                  value={assignDialog.selectedPlanId}
+                  onChange={(e) => setAssignDialog((d) => ({ ...d, selectedPlanId: e.target.value }))}
+                  className="w-full h-9 rounded-md border border-input bg-background px-3 py-1 text-sm"
+                >
+                  <option value="">— Sem plano (remover) —</option>
+                  {activePlans.map((p) => (
+                    <option key={p.id} value={String(p.id)}>
+                      {p.name} — R${(p.price / 100).toFixed(2)}/{p.interval === "month" ? "mês" : "ano"}
+                    </option>
+                  ))}
+                </select>
+                <p className="text-xs text-muted-foreground">
+                  {assignDialog.selectedPlanId
+                    ? "O usuario tera acesso imediato ao plano selecionado."
+                    : "O usuario ficara sem plano e sera bloqueado pelo trial enforcement se o trial expirou."}
+                </p>
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setAssignDialog({ open: false, user: null, selectedPlanId: "" })}>Cancelar</Button>
+            <Button onClick={handleAssignPlan} disabled={setUserPlan.isPending}>
+              {setUserPlan.isPending && <Loader2 className="w-4 h-4 animate-spin mr-2" />}
+              Confirmar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Plan CRUD Dialog */}
       <Dialog open={planDialog.open} onOpenChange={(open) => setPlanDialog({ open, editing: planDialog.editing })}>
         <DialogContent className="max-w-md">
           <DialogHeader><DialogTitle>{planDialog.editing ? "Editar Plano" : "Novo Plano"}</DialogTitle></DialogHeader>
